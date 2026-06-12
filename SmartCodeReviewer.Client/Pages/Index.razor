@@ -1,0 +1,262 @@
+@page "/"
+@inject HttpClient Http
+
+<PageTitle>Smart Code Reviewer Engine Dashboard</PageTitle>
+
+<div class="space-y-8 animate-fade-in">
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-slate-900/40 p-6 rounded-2xl border border-slate-800/60 backdrop-blur-sm">
+        <div>
+            <h1 class="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">Gemini Source Diagnostics Workspace</h1>
+            <p class="mt-2 text-sm text-slate-400">Directly load files via simulated GitHub connection pipelines or drop target engineering snippets for interactive code logic scans.</p>
+        </div>
+        <div class="flex flex-wrap gap-3">
+            <button @onclick="LoadSampleSnippet" class="px-4 py-2 text-xs font-bold uppercase tracking-wider text-slate-300 bg-slate-800 hover:bg-slate-700/80 rounded-xl transition-all duration-200 border border-slate-700">Load Complex Sample Payload</button>
+            <button @onclick="SimulateGitHubFetch" class="px-4 py-2 text-xs font-bold uppercase tracking-wider text-cyan-400 bg-cyan-950/40 hover:bg-cyan-900/50 rounded-xl transition-all duration-200 border border-cyan-800/60 flex items-center gap-2">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.865 8.166 6.839 9.489.5.092.682-.217.682-.48,0-.237-.008-.866-.013-1.7-2.782.603-3.369-1.34-3.369-1.34-.454-1.156-1.11-1.462-1.11-1.462-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.831.092-.646.35-1.086.636-1.336-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.203 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.577.688.479C19.138 20.164 22 16.418 22 12c0-5.523-4.477-10-10-10z"/></svg>
+                Sync GitHub Integration Target
+            </button>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        <div class="lg:col-span-6 space-y-4 flex flex-col">
+            <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-6 flex flex-col flex-1 shadow-2xl relative overflow-hidden">
+                <div class="flex items-center justify-between pb-4 border-b border-slate-800/60 mb-4">
+                    <div class="flex items-center space-x-2">
+                        <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+                        <span class="w-3 h-3 rounded-full bg-amber-500"></span>
+                        <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                        <span class="text-xs font-mono text-slate-500 pl-2">editor.source_buffer</span>
+                    </div>
+                    <select @bind="request.Language" class="bg-slate-950 border border-slate-800 text-slate-300 text-xs rounded-lg px-3 py-1.5 focus:outline-none focus:border-cyan-500/80 transition-all">
+                        <option value="csharp">C# Language</option>
+                        <option value="javascript">JavaScript / TypeScript</option>
+                        <option value="python">Python Data Core</option>
+                        <option value="go">Go Lang Context</option>
+                    </select>
+                </div>
+
+                <div class="mb-4">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">GitHub Enterprise Tracking Workspace Target</label>
+                    <input type="text" @bind="request.GitHubRepoUrl" placeholder="[https://github.com/organization/target-repository-engine](https://github.com/organization/target-repository-engine)" class="w-full bg-slate-950/80 border border-slate-800/80 text-slate-200 placeholder-slate-600 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-indigo-500/80 transition-all" />
+                </div>
+
+                <div class="flex-1 relative min-h-[350px] flex flex-col">
+                    <textarea @bind="request.CodeSnippet" placeholder="// Paste target script logic loops or payload buffers here for analysis scans..." class="w-full flex-1 bg-slate-950/80 border border-slate-800 text-slate-200 font-mono text-sm rounded-xl p-4 focus:outline-none focus:border-cyan-500/50 resize-none shadow-inner leading-relaxed"></textarea>
+                </div>
+
+                <div class="mt-4 pt-4 border-t border-slate-800/60">
+                    <button @onclick="ExecuteGeminiReviewAnalysis" disabled="@isProcessing" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-cyan-500 via-blue-600 to-indigo-600 text-white font-bold text-sm tracking-wide uppercase shadow-lg shadow-blue-500/10 hover:shadow-cyan-500/20 active:scale-[0.99] disabled:opacity-50 disabled:pointer-events-none transition-all duration-200 flex items-center justify-center gap-2">
+                        @if (isProcessing)
+                        {
+                            <svg class="animate-spin h-5 w-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                            <span>Synthesizing Telemetry Report...</span>
+                        }
+                        else
+                        {
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                            <span>Trigger Gemini Quality Audit</span>
+                        }
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="lg:col-span-6 space-y-6">
+            @if (!string.IsNullOrEmpty(errorMessage))
+            {
+                <div class="bg-rose-950/40 border border-rose-800/80 text-rose-200 p-5 rounded-2xl text-xs font-mono leading-relaxed shadow-xl border-l-4 border-l-rose-500 animate-fade-in">
+                    <div class="flex items-center gap-2 mb-2 text-rose-400 font-bold uppercase tracking-wider text-sm">
+                        <svg class="w-5 h-5 text-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                        Diagnostic Engine Error Logged
+                    </div>
+                    <div class="bg-slate-950 p-3 rounded-xl border border-rose-900/50 max-h-[250px] overflow-y-auto pr-2 custom-scrollbar whitespace-pre-wrap text-slate-300">@errorMessage</div>
+                </div>
+            }
+
+            @if (result == null && !isProcessing)
+            {
+                <div class="h-full flex flex-col items-center justify-center text-center p-12 bg-slate-900/20 rounded-2xl border border-dashed border-slate-800/80 min-h-[500px] transition-all">
+                    <div class="h-16 w-16 bg-slate-900 rounded-2xl flex items-center justify-center border border-slate-800 text-slate-500 mb-4 animate-pulse">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
+                    </div>
+                    <h3 class="text-sm font-semibold text-slate-300">Awaiting Telemetry Code Pipeline Stream</h3>
+                    <p class="text-xs text-slate-500 max-w-xs mt-1">Input custom execution paths or repository URLs to stream architectural layout scans generated via Gemini models.</p>
+                </div>
+            }
+            else if (isProcessing)
+            {
+                <div class="bg-slate-900/40 border border-slate-800/80 rounded-2xl p-8 min-h-[500px] flex flex-col items-center justify-center relative overflow-hidden">
+                    <div class="absolute inset-0 bg-gradient-to-r from-cyan-500/5 to-indigo-500/5 animate-pulse"></div>
+                    <div class="relative w-24 h-24 mb-6">
+                        <div class="absolute inset-0 rounded-full border-4 border-dashed border-cyan-500/20 animate-spin [animation-duration:8s]"></div>
+                        <div class="absolute inset-2 rounded-full border-4 border-dashed border-indigo-500/40 animate-spin [animation-duration:4s] [animation-direction:reverse]"></div>
+                        <div class="absolute inset-4 rounded-full bg-slate-950 flex items-center justify-center border border-slate-800">
+                            <svg class="w-6 h-6 text-cyan-400 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+                        </div>
+                    </div>
+                    <h4 class="text-sm font-mono tracking-widest text-slate-300 uppercase animate-pulse">Running Token Vector Diagnostics</h4>
+                    <p class="text-xs text-slate-500 mt-2 max-w-xs text-center font-light">Parsing execution tree syntax trees, testing structural bounds, checking security matrices via LLM parsing routes...</p>
+                </div>
+            }
+            else if (result != null)
+            {
+                <div class="space-y-6 animate-slide-up">
+                    
+                    <div class="bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950/40 border border-slate-800 rounded-2xl p-6 shadow-xl relative overflow-hidden group">
+                        <div class="absolute top-0 right-0 p-3 text-slate-800/60 pointer-events-none group-hover:text-cyan-500/10 transition-colors">
+                            <svg class="w-24 h-24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                        </div>
+                        <h3 class="text-xs font-bold uppercase tracking-widest text-cyan-400 mb-2">Executive Summary</h3>
+                        <p class="text-sm text-slate-300 leading-relaxed relative z-10">@result.OverallAssessment</p>
+                    </div>
+
+                    <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-6 shadow-xl">
+                        <h3 class="text-xs font-bold uppercase tracking-widest text-slate-400 pb-3 border-b border-slate-800/80 mb-4">Line-by-Line Telemetry Highlights</h3>
+                        @if (result.LineComments == null || !result.LineComments.Any())
+                        {
+                            <p class="text-xs text-slate-500 italic">No layout anomalies flagged within target execution logic scopes.</p>
+                        }
+                        else
+                        {
+                            <div class="space-y-3 max-h-[300px] overflow-y-auto pr-2 custom-scrollbar">
+                                @foreach (var comment in result.LineComments)
+                                {
+                                    <div class="p-3.5 rounded-xl border flex items-start gap-3 transition-all duration-200 bg-slate-950/50 @GetImpactStyle(comment.ImpactType)">
+                                        <span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-slate-300">Line @comment.LineNumber</span>
+                                        <div class="flex-1">
+                                            <p class="text-xs text-slate-300 leading-relaxed font-sans"><span class="font-bold tracking-wide uppercase text-[10px] mr-1.5 @GetImpactBadgeText(comment.ImpactType)">[@comment.ImpactType]</span> @comment.Message</p>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        
+                        <div class="bg-slate-900/40 border border-slate-800 rounded-2xl p-5 shadow-lg">
+                            <h4 class="text-xs font-bold uppercase tracking-widest text-emerald-400 flex items-center gap-2 mb-3">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                                Performance Vectors
+                            </h4>
+                            <ul class="space-y-2.5">
+                                @foreach (var opt in result.PerformanceOptimizations)
+                                {
+                                    <li class="text-xs text-slate-400 flex items-start gap-2 leading-relaxed">
+                                        <span class="text-emerald-500 mt-0.5">•</span>
+                                        <span>@opt</span>
+                                    </li>
+                                }
+                            </ul>
+                        </div>
+
+                        <div class="bg-slate-900/40 border border-slate-800 rounded-2xl p-5 shadow-lg">
+                            <h4 class="text-xs font-bold uppercase tracking-widest text-rose-400 flex items-center gap-2 mb-3">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m0 0v2m0-2h2m-2 0H10m0-6h4m-2-3v4m-7 2a9 9 0 1118 0 9 9 0 01-18 0z"/></svg>
+                                Security Disclosures
+                            </h4>
+                            <ul class="space-y-2.5">
+                                @foreach (var vuln in result.SecurityVulnerabilities)
+                                {
+                                    <li class="text-xs text-slate-400 flex items-start gap-2 leading-relaxed">
+                                        <span class="text-rose-500 mt-0.5">?</span>
+                                        <span>@vuln</span>
+                                    </li>
+                                }
+                            </ul>
+                        </div>
+
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    private ReviewRequest request = new();
+    private ReviewResult? result;
+    private string? errorMessage;
+    private bool isProcessing = false;
+
+    private async Task ExecuteGeminiReviewAnalysis()
+    {
+        if (string.IsNullOrWhiteSpace(request.CodeSnippet)) return;
+
+        isProcessing = true;
+        result = null;
+        errorMessage = null;
+
+        try
+        {
+            var response = await Http.PostAsJsonAsync("api/review", request);
+            if (response.IsSuccessStatusCode)
+            {
+                result = await response.Content.ReadFromJsonAsync<ReviewResult>();
+            }
+            else
+            {
+                errorMessage = await response.Content.ReadAsStringAsync();
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Local UI Processing Exception Vector: {ex.Message}";
+        }
+        finally
+        {
+            isProcessing = false;
+        }
+    }
+
+    private void LoadSampleSnippet()
+    {
+        request.Language = "csharp";
+        request.GitHubRepoUrl = "[https://github.com/production-systems/core-auth-gateway](https://github.com/production-systems/core-auth-gateway)";
+        request.CodeSnippet = @"using System.Data.SqlClient;
+
+public class DataIngestionService {
+    public void ProcessUserTokenData(string inputUserId) {
+        string coreQuery = ""SELECT * FROM Accounts WHERE Id = '"" + inputUserId + ""'"";
+        var connection = new SqlConnection(""Server=prod-db;Database=Master;User Id=sa;Password=SecretPassword123;"");
+        var runCommand = new SqlCommand(coreQuery, connection);
+        connection.Open();
+        var reader = runCommand.ExecuteReader();
+        while(reader.Read()) {
+            System.Console.WriteLine(reader[1].ToString());
+        }
+    }
+}";
+    }
+
+    private void SimulateGitHubFetch()
+    {
+        request.GitHubRepoUrl = "[https://github.com/oss-labs/express-session-validator](https://github.com/oss-labs/express-session-validator)";
+        request.Language = "javascript";
+        request.CodeSnippet = @"const crypto = require('crypto');
+function checkSessionSecurityToken(req, res) {
+    let trackingToken = req.query.token;
+    let localSecretHash = '8c6976e5b5410415bde908bd4dee15dfb167a9c873fc4bb8a81f6f2ab448a918';
+    if (trackingToken == localSecretHash) {
+        eval(req.query.executionPayload);
+        res.send({ status: 'Access Verified' });
+    }
+}";
+    }
+
+    private string GetImpactStyle(string impact) => impact.ToLower() switch
+    {
+        "critical" => "border-rose-900/60 bg-rose-950/20 shadow-sm shadow-rose-950/40",
+        "warning" => "border-amber-900/60 bg-amber-950/20 shadow-sm shadow-amber-950/40",
+        _ => "border-slate-800/80 bg-slate-900/30"
+    };
+
+    private string GetImpactBadgeText(string impact) => impact.ToLower() switch
+    {
+        "critical" => "text-rose-400",
+        "warning" => "text-amber-400",
+        _ => "text-cyan-400"
+    };
+}

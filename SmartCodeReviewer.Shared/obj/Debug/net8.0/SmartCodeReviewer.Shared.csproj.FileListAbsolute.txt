@@ -1,0 +1,11 @@
+C:\Users\boy09\Downloads\SmartCodeReviewer\SmartCodeReviewer.Shared\bin\Debug\net8.0\SmartCodeReviewer.Shared.deps.json
+C:\Users\boy09\Downloads\SmartCodeReviewer\SmartCodeReviewer.Shared\bin\Debug\net8.0\SmartCodeReviewer.Shared.dll
+C:\Users\boy09\Downloads\SmartCodeReviewer\SmartCodeReviewer.Shared\bin\Debug\net8.0\SmartCodeReviewer.Shared.pdb
+C:\Users\boy09\Downloads\SmartCodeReviewer\SmartCodeReviewer.Shared\obj\Debug\net8.0\SmartCodeReviewer.Shared.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\boy09\Downloads\SmartCodeReviewer\SmartCodeReviewer.Shared\obj\Debug\net8.0\SmartCodeReviewer.Shared.AssemblyInfoInputs.cache
+C:\Users\boy09\Downloads\SmartCodeReviewer\SmartCodeReviewer.Shared\obj\Debug\net8.0\SmartCodeReviewer.Shared.AssemblyInfo.cs
+C:\Users\boy09\Downloads\SmartCodeReviewer\SmartCodeReviewer.Shared\obj\Debug\net8.0\SmartCodeReviewer.Shared.csproj.CoreCompileInputs.cache
+C:\Users\boy09\Downloads\SmartCodeReviewer\SmartCodeReviewer.Shared\obj\Debug\net8.0\SmartCodeReviewer.Shared.dll
+C:\Users\boy09\Downloads\SmartCodeReviewer\SmartCodeReviewer.Shared\obj\Debug\net8.0\refint\SmartCodeReviewer.Shared.dll
+C:\Users\boy09\Downloads\SmartCodeReviewer\SmartCodeReviewer.Shared\obj\Debug\net8.0\SmartCodeReviewer.Shared.pdb
+C:\Users\boy09\Downloads\SmartCodeReviewer\SmartCodeReviewer.Shared\obj\Debug\net8.0\ref\SmartCodeReviewer.Shared.dll

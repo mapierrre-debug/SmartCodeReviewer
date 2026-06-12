@@ -1,0 +1,23 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v8.0",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v8.0": {
+      "SmartCodeReviewer.Shared/1.0.0": {
+        "runtime": {
+          "SmartCodeReviewer.Shared.dll": {}
+        }
+      }
+    }
+  },
+  "libraries": {
+    "SmartCodeReviewer.Shared/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    }
+  }
+}
